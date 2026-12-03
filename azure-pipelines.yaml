@@ -1,0 +1,85 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+
+  # Azure DevOps Service Connections
+  dockerRegistryServiceConnection: 'my-acr-service-connection'
+  azureSubscription: 'my-azure-service-connection'
+
+  # Docker/ACR
+  imageRepository: 'azure-node-app'
+  containerRegistry: 'mydockeracr12345.azurecr.io'
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
+
+  # Azure App Service
+  webAppName: 'my-docker-webapp-12345'
+
+  # Each pipeline run gets its own image version
+  tag: '$(Build.BuildId)'
+
+
+# ========================================
+# Stage 1 - Build and Push Docker Image
+# ========================================
+
+stages:
+
+- stage: BuildAndPush
+  displayName: 'Docker Build and Push'
+
+  jobs:
+
+  - job: BuildPush
+    displayName: 'Build and Push Docker Image'
+
+    steps:
+
+    - task: Docker@2
+      displayName: 'Docker Build and Push to ACR'
+
+      inputs:
+        command: 'buildAndPush'
+        repository: '$(imageRepository)'
+        dockerfile: '$(dockerfilePath)'
+        containerRegistry: '$(dockerRegistryServiceConnection)'
+
+        tags: |
+          $(tag)
+          latest
+
+
+# ========================================
+# Stage 2 - Deploy Container
+# ========================================
+
+- stage: Deploy
+  displayName: 'Deploy to Azure Web App'
+
+  dependsOn: BuildAndPush
+
+  jobs:
+
+  - deployment: DeployWebApp
+    displayName: 'Deploy Docker Container'
+
+    environment: 'production'
+
+    strategy:
+      runOnce:
+
+        deploy:
+
+          steps:
+
+          - task: AzureWebAppContainer@1
+            displayName: 'Deploy Container to Web App'
+
+            inputs:
+              azureSubscription: '$(azureSubscription)'
+              appName: '$(webAppName)'
+              containers: |
+                $(containerRegistry)/$(imageRepository):$(tag)
