@@ -1,21 +1,13 @@
-{ 
-
-"name": "azure-docker-webapp", 
-
-"version": "1.0.0", 
-
-"main": "app.js", 
-
-"scripts": { 
-
-"start": "node app.js" 
-
-}, 
-
-"dependencies": { 
-
-"express": "^5.1.0" 
-
-} 
-
-} 
+{
+  "name": "azure-docker-webapp",
+  "version": "1.0.0",
+  "description": "Azure Docker Web App",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
